@@ -1,0 +1,12 @@
+node_modules
+backend/node_modules
+frontend/node_modules
+remotion/node_modules
+.next
+dist
+generated
+.git
+SadTalker
+MuseTalk/.git
+MuseTalk/models
+MuseTalk/__pycache__

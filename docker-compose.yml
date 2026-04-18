@@ -1,0 +1,53 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    container_name: text-to-video-backend
+    environment:
+      PORT: 3001
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      PEXELS_API_KEY: ${PEXELS_API_KEY}
+      PYTHON_PATH: ${PYTHON_PATH:-/opt/venv/bin/python}
+      MUSE_TALK_PYTHON_PATH: ${MUSE_TALK_PYTHON_PATH:-/opt/venv/bin/python}
+      KOKORO_VOICE: ${KOKORO_VOICE:-af_sarah}
+      KOKORO_LANGUAGE: ${KOKORO_LANGUAGE:-en-us}
+      KOKORO_SPEED: ${KOKORO_SPEED:-1.0}
+      KOKORO_PROVIDER: ${KOKORO_PROVIDER:-auto}
+      MUSE_TALK_ROOT: ${MUSE_TALK_ROOT:-/app/MuseTalk}
+      MUSE_TALK_AVATAR_IMAGE: ${MUSE_TALK_AVATAR_IMAGE:-/app/assets/narrator/avatar.png}
+      MUSE_TALK_VERSION: ${MUSE_TALK_VERSION:-v15}
+      MUSE_TALK_FPS: ${MUSE_TALK_FPS:-10}
+      MUSE_TALK_BATCH_SIZE: ${MUSE_TALK_BATCH_SIZE:-1}
+      MUSE_TALK_BBOX_SHIFT: ${MUSE_TALK_BBOX_SHIFT:-0}
+      MUSE_TALK_EXTRA_MARGIN: ${MUSE_TALK_EXTRA_MARGIN:-10}
+      MUSE_TALK_USE_FLOAT16: ${MUSE_TALK_USE_FLOAT16:-false}
+      MUSE_TALK_AUTO_SETUP: ${MUSE_TALK_AUTO_SETUP:-true}
+      MUSE_TALK_SIMPLE_PREPROCESS: ${MUSE_TALK_SIMPLE_PREPROCESS:-true}
+      NARRATOR_SEGMENT_SECONDS: ${NARRATOR_SEGMENT_SECONDS:-2}
+      PUBLIC_BACKEND_URL: ${PUBLIC_BACKEND_URL:-http://localhost:3001}
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./index.js:/app/index.js
+      - ./server:/app/server
+      - ./MuseTalk:/app/MuseTalk
+      - ./videos:/app/videos
+      - ./temp:/app/temp
+      - ./assets:/app/assets
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ./frontend/Dockerfile
+    container_name: text-to-video-frontend
+    environment:
+      PORT: 7878
+      NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://localhost:3001}
+    ports:
+      - "7878:7878"
+    depends_on:
+      - backend
+    restart: unless-stopped
